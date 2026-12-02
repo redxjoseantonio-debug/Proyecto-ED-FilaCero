@@ -1,0 +1,9 @@
+ID|MEDICO|SERVICIO|HORARIO|CONSULTORIO
+1|Dra. Ana García|Cardiología|8:00 - 9:00|Abierto
+2|Dr. Luis Martínez|Neurología|9:00 - 10:00|Abierto
+3|Dra. María Rodríguez|Pediatría|10:00 - 11:00|Cerrado
+4|Dr. Juan Pérez|Dermatología|11:00 - 12:00|Abierto
+5|Dra. Laura Sánchez|Ginecología|12:00 - 13:00|Cerrado
+6|Dr. Carlos López|Oftalmología|13:00 - 14:00|Abierto
+7|Dra. Elena Torres|Psiquiatría|14:00 - 15:00|Abierto
+8|Dr. Javier Ramírez|Ortopedia|15:00 - 16:00|Cerrado
