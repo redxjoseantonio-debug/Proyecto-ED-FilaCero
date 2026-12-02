@@ -1,3 +1,4 @@
+# id|paciente|servicio|hora
 T-001|Ana Lopez|General|08:00
 T-002|Carlos Perez|Laboratorio|08:05
 T-003|Maria Diaz|Vacunas|08:10
