@@ -1,0 +1,9 @@
+# id|paciente|servicio|hora_llegada|hora_atencion
+T-001|Ana Lopez|General|08:00|08:10
+T-002|Carlos Perez|Laboratorio|08:05|08:15
+T-003|Maria Diaz|Vacunas|08:10|08:20
+T-004|Pedro Ruiz|General|08:15|08:30
+T-005|Sofia Torres|Laboratorio|08:20|08:35
+T-006|Juan Flores|Vacunas|08:25|08:40
+T-007|Laura Mejia|General|08:30|08:50
+T-008|Miguel Ramos|Laboratorio|08:35|08:55
