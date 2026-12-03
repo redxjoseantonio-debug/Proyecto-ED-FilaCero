@@ -127,7 +127,7 @@ Columnas:
 
 Contiene la información de los pacientes llamados para recibir atención médica.
 
-Columnas propuestas, pendientes de aprobación:
+Columnas:
 
 `id|paciente|servicio|hora_llegada|hora_atencion`
 
@@ -135,17 +135,19 @@ Columnas propuestas, pendientes de aprobación:
 
 Contiene la información de las recetas médicas emitidas durante las consultas.
 
-Columnas propuestas, pendientes de aprobación:
+Columnas:
 
 `id_receta|id_turno|paciente|diagnostico|medicamento|dosis|indicaciones|fecha`
 
 **servicios.txt**
 
-Contiene la información de los servicios médicos disponibles.
+Contiene la información de los servicios médicos disponibles, sus horarios, consultorios, tiempos promedio de atención y estado.
 
-Columnas propuestas, pendientes de aprobación:
+Columnas:
 
-`id_servicio|servicio|medico|consultorio|hora_inicio|hora_fin|minutos_promedio`
+`id_servicio|servicio|medico|consultorio|hora_inicio|hora_fin|minutos_promedio|estado`
+
+
 
 **3. Distribución de roles**
 
