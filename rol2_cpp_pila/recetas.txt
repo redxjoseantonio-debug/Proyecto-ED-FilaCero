@@ -1,0 +1,11 @@
+# id_receta|id_turno|paciente|diagnostico|medicamento|dosis|indicaciones|fecha
+R-001|T-001|Ana López|Faringitis aguda|Amoxicilina 500 mg|1 cápsula cada 8 h|Tomar por 7 días con alimentos|02/12/2026
+R-002|T-002|Beto Cruz|Lumbalgia|Ibuprofeno 400 mg|1 tableta cada 12 h|Tomar por 3 días después de comer|02/12/2026
+R-003|T-003|Carla Mejía|Rinitis alérgica|Loratadina 10 mg|1 tableta cada 24 h|Tomar por 5 días en la noche|02/12/2026
+R-004|T-004|Daniel Reyes|Cuadro febril|Paracetamol 500 mg|1 tableta cada 6 h|Tomar por 3 días si hay fiebre|02/12/2026
+R-005|T-005|Elena Torres|Gastritis|Omeprazol 20 mg|1 cápsula en ayunas|Tomar por 14 días antes del desayuno|02/12/2026
+R-006|T-006|Fabio Castro|Bronquitis|Azitromicina 500 mg|1 tableta cada 24 h|Tomar por 3 días a la misma hora|02/12/2026
+R-007|T-007|Gloria Paz|Diabetes tipo 2|Metformina 850 mg|1 tableta con almuerzo y cena|Uso continuo, control en 30 días|02/12/2026
+R-008|T-008|Hugo Mendoza|Asma leve|Salbutamol inhalador|2 inhalaciones cada 6 h|Usar solo si hay tos o falta de aire|02/12/2026
+R-009|T-009|Iris Flores|Tendinitis|Diclofenaco 50 mg|1 tableta cada 8 h|Tomar por 5 días con alimentos|02/12/2026
+R-010|T-010|Jorge Salinas|Urticaria|Cetirizina 10 mg|1 tableta cada 24 h|Tomar por 7 días, evitar el alergeno|02/12/2026
