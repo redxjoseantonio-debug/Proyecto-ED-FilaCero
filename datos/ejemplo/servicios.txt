@@ -1,4 +1,4 @@
-ID|MEDICO|SERVICIO|HORARIO|CONSULTORIO
+# ID|MÉDICO|SERVICIO|HORARIO|CONSULTORIO
 1|Dra. Ana García|Cardiología|8:00 - 9:00|Abierto
 2|Dr. Luis Martínez|Neurología|9:00 - 10:00|Abierto
 3|Dra. María Rodríguez|Pediatría|10:00 - 11:00|Cerrado
