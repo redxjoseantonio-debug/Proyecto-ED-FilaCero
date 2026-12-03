@@ -18,7 +18,7 @@ export default class ColaEnlazada {
   // Elimina y devuelve el primer elemento
   dequeue() {
   }
-
+   
   // Consulta el primer elemento sin eliminarlo
   front() {
   }
