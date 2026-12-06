@@ -1,0 +1,9 @@
+# id_servicio|servicio|medico|consultorio|hora_inicio|hora_fin|minutos_promedio|estado
+S-001|General|Dra. Ana García|C-01|08:00|12:00|15|Abierto
+S-002|Laboratorio|Dr. Luis Martínez|C-02|08:00|12:00|10|Abierto
+S-003|Vacunas|Dra. María Rodríguez|C-03|08:00|12:00|5|Abierto
+S-004|General|Dr. Juan Pérez|C-04|08:00|12:00|15|Abierto
+S-005|Laboratorio|Dra. Laura Sánchez|C-05|12:00|16:00|10|Cerrado
+S-006|Vacunas|Dr. Carlos López|C-06|12:00|16:00|5|Cerrado
+S-007|General|Dra. Elena Torres|C-07|12:00|16:00|15|Cerrado
+S-008|Laboratorio|Dr. Javier Ramírez|C-08|12:00|16:00|10|Cerrado
