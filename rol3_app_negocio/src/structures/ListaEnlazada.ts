@@ -127,18 +127,79 @@ export default class ListaEnlazada<T> {
         if (nodo === null) {
             return 0;
         }
-        return 1 + this.contarDesde(nodo.getSiguiente());
+        const dato = nodo.getDato() as any;
+
+        if (dato.consultorioAbierto === true) {
+            return 1 + this.contarDesde(nodo.getSiguiente());
+        }
+        return this.contarDesde(nodo.getSiguiente());
     }
 
-    mostrarAlReves(): void {
-        this.mostrarDesde(this.cabeza);
+    mostrarAlReves(): T[] {
+        const datos: T[] = [];
+        this.mostrarDesde(this.cabeza, datos);
+        return datos;
     }
 
-    private mostrarDesde(nodo: Nodo<T> | null): void {
+    private mostrarDesde(nodo: Nodo<T> | null, datos: T[]): void {
         if (nodo === null) {
             return;
         }
-        this.mostrarDesde(nodo.getSiguiente());
-        console.log(nodo.getDato());
+        this.mostrarDesde(nodo.getSiguiente(), datos);
+        datos.push(nodo.getDato());
+    }
+
+    agregarOrdenado(dato: T, obtenerHorario: (dato: T) => string): void {
+        const nuevo = new Nodo<T>(dato);
+
+        if (this.cabeza === null ){
+            this.cabeza = nuevo;
+            this.cola = nuevo;
+            return;
+        }
+        if (obtenerHorario(dato) < obtenerHorario(this.cabeza.getDato())) {
+            nuevo.setSiguiente(this.cabeza);
+            this.cabeza = nuevo;
+            return;
+        }
+        let actual = this.cabeza;
+        while (
+            actual.getSiguiente() !== null &&
+            obtenerHorario(actual.getSiguiente()!.getDato()) < obtenerHorario(dato)
+        ) {
+            actual = actual.getSiguiente()!;
+        }
+        nuevo.setSiguiente(actual.getSiguiente());
+        actual.setSiguiente(nuevo);
+
+        if (actual === this.cola) {
+            this.cola = nuevo;
+        }
+    }
+
+    obtenerDatos(): T[] {
+        const datos: T[] = [];
+        let actual = this.cabeza;
+
+        while (actual !== null) {
+            datos.push(actual.getDato());
+            actual = actual.getSiguiente();
+        }
+
+        return datos;
+    }
+
+    buscarPorNombre(nombre: string): Nodo<T> | null {
+        let actual = this.cabeza;
+
+        while (actual !== null) {
+            const dato = actual.getDato() as any;
+
+            if (dato.nombre === nombre) {
+                return actual;
+            }
+            actual = actual.getSiguiente();
+        }
+        return null;
     }
 }
