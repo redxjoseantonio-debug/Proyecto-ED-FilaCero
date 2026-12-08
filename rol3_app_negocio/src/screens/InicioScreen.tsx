@@ -1,40 +1,98 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable, Alert } from 'react-native';
 import { useMemo, useState } from 'react';
 import ListaEnlazada from '../structures/ListaEnlazada';
 import { datosEjemplo } from '../structures/DatosEjemplo';
 
+import * as DocumentPicker from 'expo-document-picker';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+
 export default function InicioScreen() {
+
+    const [medicos, setMedicos] = useState(datosEjemplo);
+
     const lista = useMemo(() => {
         const nuevaLista = new ListaEnlazada<typeof datosEjemplo[0]>();
 
-        datosEjemplo.forEach((dato) => {
+        medicos.forEach((dato) => {
             nuevaLista.agregarOrdenado(dato, (medico) => medico.horario);
         });
 
         return nuevaLista.obtenerDatos();
-    }, []);
+    }, [medicos]);
 
     const contarConsultoriosAbiertos = useMemo(() => {
         const nuevaLista = new ListaEnlazada<typeof datosEjemplo[0]>();
 
-        datosEjemplo.forEach((dato) => {
+        medicos.forEach((dato) => {
             nuevaLista.agregarOrdenado(dato, (medico) => medico.horario);
         });
 
         return nuevaLista.contarRecursivo();
-    }, []);
+    }, [medicos]);
 
     const agendaInversa = useMemo(() => {
         const nuevaLista = new ListaEnlazada<typeof datosEjemplo[0]>();     
 
-        datosEjemplo.forEach((dato) => {
+        medicos.forEach((dato) => {
             nuevaLista.agregarOrdenado(dato, (medico) => medico.horario);
         });
 
         return nuevaLista.mostrarAlReves();
-    }, []);
+    }, [medicos]);
 
-    const [mostrarNodos, setMostrarNodos] = useState(true);
+    const importarArchivo = async () => {
+        try {
+            const result = await DocumentPicker.getDocumentAsync({
+                type: 'text/plain',
+            });
+            if (result.canceled){
+                return;
+            }
+            const archivo = new File(result.assets[0].uri);
+            const contenido = await archivo.text();
+
+            const lineas = contenido.replace(/\r/g, '').split('\n');
+            const nuevosMedicos = [];
+
+            for (let i=1; i<lineas.length; i++) {
+                if (lineas[i].trim() !== ''){
+                    const campos = lineas[i].trim().split('|');
+                    nuevosMedicos.push({
+                        id: Number(campos[0]),
+                        nombre: campos[1],
+                        servicio: campos[2],
+                        horario: campos[3],
+                        consultorioAbierto: campos[4] === 'Abierto',
+                    });
+                }
+            }
+
+            setMedicos(nuevosMedicos);
+            Alert.alert('Correcto', 'Archivo importado correctamente');
+        } catch (error) {
+            Alert.alert('Error', 'No se pudo importar el archivo');
+        }
+    };
+
+    const exportarArchivo = async () => {
+        try {
+            let contenido = 'ID|Nombre|Servicio|Horario|Consultorio Abierto\n';
+
+            medicos.forEach((medico) => {
+                contenido += `${medico.id}|${medico.nombre}|${medico.servicio}|${medico.horario}|${medico.consultorioAbierto ? 'Abierto' : 'Cerrado'}\n`;
+            });
+
+            const archivo = new File(Paths.cache, 'servicios.txt');
+            archivo.create({ overwrite: true });
+            await archivo.write(contenido);
+
+            await Sharing.shareAsync(archivo.uri);
+
+        } catch (error) {
+            Alert.alert('Error', 'No se pudo exportar el archivo');
+        }
+    };
 
     const resultadosPruebas = useMemo(() => {
         const pruebas: {nombre: string, esperado: string, obtenido: string}[] = [];
@@ -83,6 +141,18 @@ export default function InicioScreen() {
         <ScrollView  style={{flex: 1}} contentContainerStyle={styles.container}>
             <Text style={styles.title}>FilaCero - Clinica</Text>
             <Text style={styles.subtitle}>Medicos y servicios disponibles</Text>
+                <Pressable style={styles.botonImportar} onPress={importarArchivo}>
+                    <View style={styles.ContenidoBoton}>
+                    <Text style={styles.textoBoton}>📁  Importar servicios</Text>
+                    <Text style={styles.subtextoBoton}>Seleccionar archivo TXT</Text>
+                </View>
+                </Pressable>
+                <Pressable style={styles.botonExportar} onPress={exportarArchivo}>
+                    <View style={styles.ContenidoBoton}>
+                    <Text style={styles.textoBoton}>📤  Exportar servicios</Text>
+                    <Text style={styles.subtextoBoton}>Guardar y compartir archivo TXT</Text>
+                </View>
+                </Pressable>
             <Text style={styles.subtitle}>Consultorios abiertos: {contarConsultoriosAbiertos}</Text>
 
 <Text style={styles.sectionTitle}>Representación de la Lista Enlazada</Text>
@@ -287,5 +357,30 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: 'bold',
         marginBottom: 8,
+    },
+    botonImportar: {
+        backgroundColor: '#2563EB',
+        padding: 15,
+        borderRadius: 12,
+        marginVertical: 6,
+    },
+    botonExportar: {
+        backgroundColor: '#0F766E',
+        padding: 15,
+        borderRadius: 12,
+        marginVertical: 6,
+    },
+    ContenidoBoton: {
+        alignItems: 'center',
+    },
+    textoBoton: {
+        color: '#FFFFFF',
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
+    subtextoBoton: {
+        color: '#FFFFFF',
+        fontSize: 12,
+        marginTop: 4,
     },
 });
