@@ -1,4 +1,4 @@
-import Nodo from './Nodo';
+import Nodo from './Nodo.js';
 
 export default class ColaEnlazada {
   #frente;

@@ -1,0 +1,4 @@
+# id|paciente|servicio|hora_llegada|hora_atencion
+T-001|Ana Lopez|General|08:00|08:10
+T-002|Carlos Perez|General|08:05|08:25
+T-003|Maria Diaz|General|08:10|08:40

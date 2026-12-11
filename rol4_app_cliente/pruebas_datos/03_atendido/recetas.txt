@@ -1,0 +1,2 @@
+# id_receta|id_turno|paciente|diagnostico|medicamento|dosis|indicaciones|fecha
+R-004|T-004|Pedro Ruiz|Cuadro febril|Paracetamol 500 mg|1 tableta cada 6 h|Tomar por 3 días si hay fiebre|10/12/2026
