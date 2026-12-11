@@ -1,0 +1,7 @@
+Estructura,n,push_n_operaciones_ms,push_una_operacion_ns,pop_n_operaciones_ms,pop_una_operacion_ns
+Pila estatica,10000,0.8178,81.7833,0.0749,7.4900
+Pila enlazada,10000,1.2765,127.6467,0.7902,79.0167
+Pila estatica,100000,8.0953,80.9533,1.1317,11.3173
+Pila enlazada,100000,12.8127,128.1270,7.2944,72.9437
+Pila estatica,1000000,82.5767,82.5767,13.4320,13.4320
+Pila enlazada,1000000,128.2425,128.2425,80.5975,80.5975
