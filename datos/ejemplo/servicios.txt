@@ -1,9 +1,9 @@
-ID|MEDICO|SERVICIO|HORARIO|CONSULTORIO
-1|Dra. Ana García|Cardiología|8:00 - 9:00|Abierto
-2|Dr. Luis Martínez|Neurología|9:00 - 10:00|Abierto
-3|Dra. María Rodríguez|Pediatría|10:00 - 11:00|Cerrado
-4|Dr. Juan Pérez|Dermatología|11:00 - 12:00|Abierto
-5|Dra. Laura Sánchez|Ginecología|12:00 - 13:00|Cerrado
-6|Dr. Carlos López|Oftalmología|13:00 - 14:00|Abierto
-7|Dra. Elena Torres|Psiquiatría|14:00 - 15:00|Abierto
-8|Dr. Javier Ramírez|Ortopedia|15:00 - 16:00|Cerrado
+# id_servicio|servicio|medico|consultorio|hora_inicio|hora_fin|minutos_promedio|estado
+S-001|General|Dra. Ana García|C-01|08:00|12:00|15|Abierto
+S-002|Laboratorio|Dr. Luis Martínez|C-02|08:00|12:00|10|Abierto
+S-003|Vacunas|Dra. María Rodríguez|C-03|08:00|12:00|5|Abierto
+S-004|General|Dr. Juan Pérez|C-04|08:00|12:00|15|Abierto
+S-005|Laboratorio|Dra. Laura Sánchez|C-05|12:00|16:00|10|Cerrado
+S-006|Vacunas|Dr. Carlos López|C-06|12:00|16:00|5|Cerrado
+S-007|General|Dra. Elena Torres|C-07|12:00|16:00|15|Cerrado
+S-008|Laboratorio|Dr. Javier Ramírez|C-08|12:00|16:00|10|Cerrado
