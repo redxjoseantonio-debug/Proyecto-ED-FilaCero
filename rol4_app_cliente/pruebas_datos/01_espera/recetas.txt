@@ -1,0 +1,1 @@
+# id_receta|id_turno|paciente|diagnostico|medicamento|dosis|indicaciones|fecha
