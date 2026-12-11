@@ -129,7 +129,7 @@ export default class ListaEnlazada<T> {
         }
         const dato = nodo.getDato() as any;
 
-        if (dato.consultorioAbierto === true) {
+        if (dato.estado === 'Abierto') {
             return 1 + this.contarDesde(nodo.getSiguiente());
         }
         return this.contarDesde(nodo.getSiguiente());
@@ -189,13 +189,13 @@ export default class ListaEnlazada<T> {
         return datos;
     }
 
-    buscarPorNombre(nombre: string): Nodo<T> | null {
+    buscarPorNombre(medico: string): Nodo<T> | null {
         let actual = this.cabeza;
 
         while (actual !== null) {
             const dato = actual.getDato() as any;
 
-            if (dato.nombre === nombre) {
+            if (dato.medico === medico) {
                 return actual;
             }
             actual = actual.getSiguiente();

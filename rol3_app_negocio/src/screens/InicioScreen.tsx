@@ -15,27 +15,24 @@ export default function InicioScreen() {
         const nuevaLista = new ListaEnlazada<typeof datosEjemplo[0]>();
 
         medicos.forEach((dato) => {
-            nuevaLista.agregarOrdenado(dato, (medico) => medico.horario);
+            nuevaLista.agregarOrdenado(dato, (medico) => medico.hora_inicio);
         });
 
         return nuevaLista.obtenerDatos();
     }, [medicos]);
 
     const contarConsultoriosAbiertos = useMemo(() => {
-        const nuevaLista = new ListaEnlazada<typeof datosEjemplo[0]>();
 
-        medicos.forEach((dato) => {
-            nuevaLista.agregarOrdenado(dato, (medico) => medico.horario);
-        });
-
-        return nuevaLista.contarRecursivo();
+        return medicos.filter(
+            (medico) => medico.estado === 'Abierto'
+        ).length;
     }, [medicos]);
 
     const agendaInversa = useMemo(() => {
         const nuevaLista = new ListaEnlazada<typeof datosEjemplo[0]>();     
 
         medicos.forEach((dato) => {
-            nuevaLista.agregarOrdenado(dato, (medico) => medico.horario);
+            nuevaLista.agregarOrdenado(dato, (medico) => medico.hora_inicio);
         });
 
         return nuevaLista.mostrarAlReves();
@@ -59,11 +56,14 @@ export default function InicioScreen() {
                 if (lineas[i].trim() !== ''){
                     const campos = lineas[i].trim().split('|');
                     nuevosMedicos.push({
-                        id: Number(campos[0]),
-                        nombre: campos[1],
-                        servicio: campos[2],
-                        horario: campos[3],
-                        consultorioAbierto: campos[4] === 'Abierto',
+                        id_servicio: campos[0],
+                        servicio: campos[1],
+                        medico: campos[2],
+                        consultorio: campos[3],
+                        hora_inicio: campos[4],
+                        hora_fin: campos[5],
+                        minutos_promedio: Number(campos[6]),
+                        estado: campos[7],
                     });
                 }
             }
@@ -77,10 +77,10 @@ export default function InicioScreen() {
 
     const exportarArchivo = async () => {
         try {
-            let contenido = 'ID|Nombre|Servicio|Horario|Consultorio Abierto\n';
+            let contenido = '# id_servicio|servicio|medico|consultorio|hora_inicio|hora_fin|minutos_promedio|estado\n';
 
             medicos.forEach((medico) => {
-                contenido += `${medico.id}|${medico.nombre}|${medico.servicio}|${medico.horario}|${medico.consultorioAbierto ? 'Abierto' : 'Cerrado'}\n`;
+                contenido += `${medico.id_servicio}|${medico.servicio}|${medico.medico}|${medico.consultorio}|${medico.hora_inicio}|${medico.hora_fin}|${medico.minutos_promedio}|${medico.estado}\n`;
             });
 
             const archivo = new File(Paths.cache, 'servicios.txt');
@@ -98,23 +98,23 @@ export default function InicioScreen() {
         const pruebas: {nombre: string, esperado: string, obtenido: string}[] = [];
 
         const listaVacia = new ListaEnlazada<typeof datosEjemplo[0]>();
-        pruebas.push({ nombre: 'lista vacía', esperado: 'true', obtenido: String(listaVacia.estaVacia()) });
+        pruebas.push({ nombre: 'Comprobar lista vacía', esperado: 'true', obtenido: String(listaVacia.estaVacia()) });
 
         const ListaUnNodo = new ListaEnlazada<typeof datosEjemplo[0]>();
         ListaUnNodo.agregarFinal(datosEjemplo[0]);
-        pruebas.push({ nombre: 'lista con un nodo', esperado: '1', obtenido: String(ListaUnNodo.tamano()) });
+        pruebas.push({ nombre: 'Comprobar lista con un nodo', esperado: '1', obtenido: String(ListaUnNodo.tamano()) });
 
-        const encontrado = ListaUnNodo.buscarPorNombre(datosEjemplo[0].nombre);
-        pruebas.push({ nombre: 'Buscar médico existente', esperado: 'true', obtenido: String(encontrado !== null) });
+        const encontrado = ListaUnNodo.buscarPorNombre(datosEjemplo[0].medico);
+        pruebas.push({ nombre: 'Buscar médico registrado', esperado: 'true', obtenido: String(encontrado !== null) });
 
         const noEncontrado = ListaUnNodo.buscarPorNombre('Medico Inexistente');
-        pruebas.push({ nombre: 'Buscar médico inexistente', esperado: 'true', obtenido: String(noEncontrado === null) });
+        pruebas.push({ nombre: 'Buscar médico no registrado', esperado: 'true', obtenido: String(noEncontrado === null) });
 
         const eliminado = ListaUnNodo.eliminar(datosEjemplo[0]);
-        pruebas.push({ nombre: 'Eliminar médico existente', esperado: 'true', obtenido: String(eliminado === true && ListaUnNodo.estaVacia()) });
+        pruebas.push({ nombre: 'Intentar eliminar médico registrado', esperado: 'true', obtenido: String(eliminado === true && ListaUnNodo.estaVacia()) });
 
         const noEliminado = ListaUnNodo.eliminar(datosEjemplo[0]);
-        pruebas.push({ nombre: 'Eliminar médico inexistente', esperado: 'false', obtenido: String(noEliminado) });
+        pruebas.push({ nombre: 'Intentar eliminar médico no registrado', esperado: 'false', obtenido: String(noEliminado) });
 
     const listaInsercion = new ListaEnlazada<typeof datosEjemplo[0]>();
         listaInsercion.agregarFinal(datosEjemplo[0]);
@@ -132,136 +132,221 @@ export default function InicioScreen() {
         datosEjemplo[3]
     );
 
-    pruebas.push({ nombre: 'Insertar después de un médico inexistente', esperado: 'true', obtenido: String(!noInsertado && listaInsercion.tamano() === 3) });
+    pruebas.push({ nombre: 'Rechazar inserción después de un médico no registrado', esperado: 'true', obtenido: String(!noInsertado && listaInsercion.tamano() === 3) });
     
         return pruebas;
     }, []);
 
     return (
-        <ScrollView  style={{flex: 1}} contentContainerStyle={styles.container}>
-            <Text style={styles.title}>FilaCero - Clinica</Text>
-            <Text style={styles.subtitle}>Medicos y servicios disponibles</Text>
+        <ScrollView  style={styles.pantalla} contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+            <View style={styles.header}>
+                <View style={styles.headerSuperior}>
+                    <View>
+            <Text style={styles.marca}>FILA CERO</Text>
+            </View>
+            <View style={styles.iconoHeader}>
+                <Text style={styles.iconoHeaderTexto}>🏥</Text>
+                </View>
+            </View>
+            <Text style={styles.saludo}>Panel de administración</Text>
+            <Text style={styles.descripcionHeader}>Gestiona médicos, servicios y horarios de atención desde un solo lugar.</Text>
+            <View style={styles.estadoHeader}>
+                <View style={styles.puntoVerde} />
+                <Text style={styles.estadoHeaderTexto}>Sistema disponible</Text>
+            </View>
+            </View>
+
+            <View style={styles.seccionResumen}>
+                <Text style={styles.tituloSeccion}>Resumen general</Text>
+                <View style={styles.filaResumen}>
+                    <View style={styles.tarjetaResumen}>
+                        <Text style={styles.iconoResumen}>📋</Text>
+                        <Text style={styles.numeroResumen}>{medicos.length}</Text>
+                        <Text style={styles.textoResumen}>Servicios registrados</Text>
+                    </View>
+                    <View style={styles.tarjetaResumen}>
+                        <Text style={styles.iconoResumen}>🏥</Text>
+                        <Text style={styles.numeroResumen}>{contarConsultoriosAbiertos}</Text>
+                        <Text style={styles.textoResumen}>Servicios disponibles</Text>
+                    </View>
+                </View>
+            </View>
+
+            <View style={styles.seccion}>
+            <Text style={styles.tituloSeccion}>Gestión de datos</Text>
+            <Text style={styles.descripcionSeccion}>Importa y exporta servicios, médicos, consultorios, horarios y tiempos promedio de atención mediante archivos TXT.</Text>
                 <Pressable style={styles.botonImportar} onPress={importarArchivo}>
                     <View style={styles.ContenidoBoton}>
-                    <Text style={styles.textoBoton}>📁  Importar servicios</Text>
-                    <Text style={styles.subtextoBoton}>Seleccionar archivo TXT</Text>
+                    <Text style={styles.textoBoton}>📂  Importar archivo TXT</Text>
+                    <Text style={styles.subtextoBoton}>Cargar servicios desde un archivo</Text>
                 </View>
                 </Pressable>
                 <Pressable style={styles.botonExportar} onPress={exportarArchivo}>
                     <View style={styles.ContenidoBoton}>
-                    <Text style={styles.textoBoton}>📤  Exportar servicios</Text>
-                    <Text style={styles.subtextoBoton}>Guardar y compartir archivo TXT</Text>
+                    <Text style={styles.textoBoton}>📤  Exportar información</Text>
+                    <Text style={styles.subtextoBoton}>Generar y compartir archivo TXT</Text>
                 </View>
                 </Pressable>
-            <Text style={styles.subtitle}>Consultorios abiertos: {contarConsultoriosAbiertos}</Text>
-
-<Text style={styles.sectionTitle}>Representación de la Lista Enlazada</Text>
-
-<ScrollView
+                </View>
+                <View style={styles.seccion}>
+            <Text style={styles.tituloSeccion}>Estructura de datos</Text>
+            <Text style={styles.descripcionSeccion}>Representación gráfica de la lista enlazada y sus nodos</Text>
+            <View style={styles.tarjetaDiagrama}>
+                <View style={styles.encabezadoTarjeta}>
+                    <Text style={styles.tituloTarjeta}>Lista enlazada</Text>
+                    <Text style={styles.etiquetaCantidad}>{lista.length} nodos</Text>
+                </View>
+                <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={true}
-                style={styles.diagrama}
-            >
+                style={styles.diagrama}>
                 <View>
-                    <Text style={styles.cabeza}>Cabeza ↓</Text>
-
+                    <Text style={styles.cabeza}>🔵 HEAD · Inicio de la lista</Text>
                     <View style={styles.filaNodos}>
                         {lista.map((dato, index) => (
-                            <View key={dato.id} style={styles.elementoNodo}>
+                            <View key={dato.id_servicio} style={styles.elementoNodo}>
                                 <View style={styles.nodo}>
                                     <Text style={styles.numeroNodo}>
                                         Nodo {index + 1}
                                     </Text>
-
                                     <View style={styles.separador} />
-
-                                    <Text style={styles.nombreNodo}>
-                                        {dato.nombre}
-                                    </Text>
-
-                                    <Text style={styles.textoNodo}>
-                                        {dato.servicio}
-                                    </Text>
-
-                                    <Text style={styles.textoNodo}>
-                                        {dato.horario}
-                                    </Text>
-
-                                    <Text style={styles.textoNodo}>
-                                        Consultorio: {dato.consultorioAbierto ? 'Abierto' : 'Cerrado'}
-                                    </Text>
-                                </View>
-
-                                <Text style={styles.flecha}>→</Text>
-                            </View>
-                        ))}
-
-                        <View style={styles.finLista}>
-                            <Text style={styles.null}>NULL</Text>
-                        </View>
+                                    <Text style={styles.nombreNodo}>{dato.medico}</Text>
+                                    <Text style={styles.textoNodo}>{dato.servicio}</Text>
+                                    <Text style={styles.textoNodo}>Consultorio: {dato.consultorio}</Text>
+                                    <Text style={styles.textoNodo}>{dato.hora_inicio} - {dato.hora_fin}</Text>
+                                    <Text style={styles.textoNodo}>⏱ {dato.minutos_promedio} min promedio</Text>
+                                    <View style={[styles.estadoConsultorio,
+                                        {backgroundColor: dato.estado === 'Abierto' ? '#DCFCE7': '#FEE2E2', },
+                                    ]}>
+                                        <Text style={[styles.estadoConsultorioTexto, {
+                                            color: dato.estado === 'Abierto' ? '#15803D' : '#B91C1C'},
+                                        ]}>
+                                            {dato.estado === 'Abierto' ? '● Abierto' : '● Cerrado'}
+                                            </Text>
                     </View>
                 </View>
+                    <Text style={styles.flecha}>→</Text>
+                </View>
+                        ))}
+                        <View style={styles.finLista}>
+                            <Text style={styles.null}>FIN · NULL</Text>
+                            </View>
+                        </View>
+                    </View>
             </ScrollView>
+        </View>
+    </View>
 
-            <Text style={styles.sectionTitle}>Pila de llamadas: mostrarAlReves()</Text>
+    <View style={styles.seccion}>
+        <Text style={styles.tituloSeccion}>📤 Recorrido recursivo</Text>
+        <Text style={styles.descripcionSeccion}>Ejecución de la recursividad para mostrar los servicios en orden inverso.</Text>
+        <View style={styles.tarjetaDiagrama}>
+            <Text style={styles.subtituloTarjeta}>📥 Pila de llamadas</Text>
 
             {lista.map((dato, index) => (
-                <View key={dato.id} style={styles.card}>
-                    <Text style={styles.nombre}>{index + 1}.mostrarDesde({dato.nombre})</Text>
-                    <Text>Llamada pendiente</Text>
+                <View key={dato.id_servicio} style={styles.tarjetaRecursion}>
+                    <Text style={styles.numeroRecursionTexto}>{index + 1}</Text>
+                <View style={styles.contenidoRecursion}>
+                    <Text style={styles.nombre}>{dato.medico}</Text>
+                    <Text style={styles.textoSecundario}>Llamada pendiente de resolución</Text>
                 </View>
+            </View>
             ))}
 
-            <View style={styles.card}>
-                <Text style={styles.nombre}>0.mostrarDesde(null)</Text>
-                <Text>Caso base: termina la recursividad</Text>
+            <View style={styles.tarjetaBase}>
+                <Text style={styles.nombre}>Caso base alcanzado (null)</Text>
+                <Text style={styles.textoSecundario}>Se alcanzó el final de la lista. A partir de aquí comienza el retorno de las llamadas</Text>
             </View>
 
-            <Text style={styles.subtitle}>Regreso de las llamadas: </Text>
+            <View style={styles.separadorSeccion}/>
 
-            {[...lista].reverse().map((dato, index) => (
-                <View key={dato.id} style={styles.card}>
-                    <Text style={styles.nombre}>{dato.nombre}</Text>
-                    <Text>Se agrega al arreglo al regresar</Text>
+            <Text style={styles.subtituloTarjeta}>📤 Regreso de las llamadas</Text>
+
+            {agendaInversa.map((dato, index) => (
+                <View key={dato.id_servicio} style={styles.tarjetaRecursion}>
+                    <View style={styles.numeroRegreso}>
+                        <Text style={styles.numeroRecursionTexto}>{index + 1}</Text>
+                    </View>
+                    <View style={styles.contenidoRecursion}>
+                        <Text style={styles.nombre}>{dato.medico}</Text>
+                        <Text style={styles.textoSecundario}>Servicio incorporado al recorrido inverso</Text>
+                    </View>
                 </View>
             ))}
+            </View>
+        </View>
 
-            <Text style={styles.sectionTitle}>Pruebas de casos limite</Text>
-
+        <View style={styles.seccion}>
+            <Text style={styles.tituloSeccion}>Verificación de operaciones</Text>
+            <Text style={styles.descripcionSeccion}>Pruebas de funcionamiento y casos límite de las operaciones de la lista enlazada</Text>
+        <View style={styles.tarjetaDiagrama}>
+            <View style={styles.encabezadoTarjeta}>
+                <Text style={styles.tituloTarjeta}>Resultados de las pruebas</Text>
+                <Text style={styles.etiquetaCantidad}>
+                    {resultadosPruebas.filter(
+                        (prueba) => prueba.esperado === prueba.obtenido
+                    ).length}/{resultadosPruebas.length} correctas
+                </Text>
+            </View>
             {resultadosPruebas.map((prueba, index) => (
                 <View key={index} style={styles.tarjetaPrueba}>
                     <Text style={styles.textoPrueba}>{prueba.nombre}</Text>
                     <Text>Esperado: {prueba.esperado}</Text>
-                    <Text>Obtenido: {prueba.obtenido}</Text>
-                    <Text style={{color: prueba.esperado === prueba.obtenido ? 'green' : 'red', fontWeight: 'bold'}}>
-                        {prueba.esperado === prueba.obtenido ? 'Correcto' : 'Error'}
-                    </Text>
+        <Text>Obtenido: {prueba.obtenido}</Text>
+
+        <Text style={{
+            color: prueba.esperado === prueba.obtenido ? '#15803D' : '#B91C1C',
+            fontWeight: 'bold',
+        }}>
+            {prueba.esperado === prueba.obtenido ? '✓ Prueba superada' : '✕ Prueba fallida'}
+        </Text>
+    </View>
+))}
+        </View>
+        </View>
+
+        <View style={styles.seccion}>
+            <Text style={styles.tituloSeccion}>🔄 Agenda de atención</Text>
+            <Text style={styles.descripcionSeccion}>Servicios organizados desde el horario más tardío hasta el más temprano</Text>
+            <View style={styles.etiquetaCantidad}>
+                <Text>ORDEN DESCENDENTE</Text>
+            </View>
+            {agendaInversa.map((dato, index) => (
+                <View key={dato.id_servicio} style={styles.tarjetaMedico}>
+                    <View style={styles.numeroMedico}>
+                    <Text style={styles.numeroMedicoTexto}>{index + 1}</Text>
+                    </View>
+                    <View style={styles.contenidoMedico}>
+                        <Text style={styles.nombre}>{dato.medico}</Text>
+                        <Text style={styles.textoSecundario}>{dato.servicio}</Text>
+                        <Text style={styles.textoSecundario}>Horario: {dato.hora_inicio} - {dato.hora_fin}</Text>
+                        <Text style={styles.textoSecundario}>Tiempo promedio: {dato.minutos_promedio} min</Text>
+                        <Text style={[styles.estadoMedico, {color:dato.estado === 'Abierto' ? '#15803D' : '#B91C1C',},
+                        ]}>
+                            {dato.estado === 'Abierto' ? '● Consultorio abierto' : '● Consultorio cerrado'}
+                        </Text>
+                    </View>
                 </View>
             ))}
+            </View>
 
-            <Text style={styles.subtitle}>
-                Agenda en orden de cierre "inversa"
-            </Text>
-
-            {agendaInversa.map((dato) => (
-                <View key={dato.id} style={styles.card}>
-                    <Text style={styles.nombre}>{dato.nombre}</Text>
-                    <Text>Servicio: {dato.servicio}</Text>
-                    <Text>Horario: {dato.horario}</Text>
-                    <Text>
-                        Consultorio: {dato.consultorioAbierto ? 'Abierto' : 'Cerrado'}
-                    </Text>
-                </View>
-            ))}
+            <View style={styles.footer}>
+                <Text style={styles.footerTitulo}>FILA CERO</Text>
+                <Text style={styles.footerTexto}>Sistema de gestión de turnos y servicios</Text>
+            </View>
+       
         </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
+    pantalla:{
+        flex: 1,
+        backgroundColor: '#F3F6FA',
+    },
     container: {
-        backgroundColor: '#fff',
-        padding: 20,
-        paddingTop: 50,
+    backgroundColor: '#fff',
+    paddingBottom: 45,
     },
     title: {
         fontSize: 24,
@@ -271,6 +356,128 @@ const styles = StyleSheet.create({
     subtitle: {
         fontSize: 16,
         marginBottom: 20,
+    },
+    header: {
+        backgroundColor: '#102A43',
+        paddingHorizontal: 22,
+        paddingTop: 55,
+        paddingBottom: 28,
+        borderBottomLeftRadius: 26,
+        borderBottomRightRadius: 26,
+    },
+    headerSuperior:{    
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+    },
+    marca:{
+        color: '#FFFFFF',
+        fontSize: 25,
+        fontWeight: '900',
+        letterSpacing: 2,
+    },
+    headerSubtitulo:{
+        color: '#9FB3C8',
+        fontSize: 10,
+        fontWeight: 'bold',
+        letterSpacing: 2,
+        marginTop: 3,
+    },
+    iconoHeader:{
+        width: 46,
+        height: 46,
+        borderRadius: 14,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    iconoHeaderTexto:{
+        color: '#FFFFFF',
+        fontSize: 34,
+        fontWeight: '300',
+        lineHeight: 38,
+    },
+    saludo: {
+        color: '#FFFFFF',
+        fontSize: 22,
+        fontWeight: 'bold',
+        marginTop: 30,
+    },
+    descripcionHeader:{
+        color: '#CBD5E1',
+        fontSize: 13,
+        lineHeight: 20,
+        marginTop: 8,
+        maxWidth: 300,
+    },
+    estadoHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        backgroundColor: '#1E4058',
+        paddingHorizontal: 12,
+        paddingVertical: 7,
+        borderRadius: 20,
+        marginTop: 18,
+    },
+    puntoVerde:{
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: '#4ADE80',
+        marginRight: 8,
+    },
+    estadoHeaderTexto: {
+        color: '#FFFFFF',
+        fontSize: 11,
+        fontWeight: '600',
+    },
+    seccion: {
+        paddingHorizontal: 18,
+        marginTop: 28,
+    },
+    seccionResumen: {
+        paddingHorizontal: 18,
+        marginTop: 24,
+    },
+    tituloSeccion: {
+        color: '#102A43',
+        fontSize: 20,
+        fontWeight: '800',
+        marginBottom: 7,
+    },
+    descripcionSeccion: {
+        color: '#64748B',
+        fontSize: 13,
+        lineHeight: 20,
+        marginBottom: 16,
+    },
+    filaResumen: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    tarjetaResumen: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+        borderRadius: 18,
+        padding: 17,
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        elevation: 2,
+    },
+    iconoResumen: {
+        fontSize: 23,
+        marginBottom: 10,
+    },
+    numeroResumen: {
+        color: '#102A43',
+        fontSize: 28,
+        fontWeight: '800',
+    },
+    textoResumen: {
+        color: '#64748B',
+        fontSize: 12,
+        marginTop: 5,
+        lineHeight: 17,
     },
     card: {
         backgroundColor: '#f0f0f0',
@@ -290,12 +497,13 @@ const styles = StyleSheet.create({
         marginBottom: 15,
     },
     diagrama: {
-        marginBottom: 25,
+        marginBottom: 5,
     },
     cabeza: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        marginBottom: 10,
+        color: '#0369A1',
+        fontSize: 14,
+        fontWeight: '800',
+        marginBottom: 12,
     },
     filaNodos: {
         flexDirection: 'row',
@@ -306,34 +514,37 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     nodo: {
-        backgroundColor: '#e0f0fe',
-        padding: 10,
-        borderRadius: 8,
-        borderWidth: 2,
-        borderColor: '#4285f4',
+        backgroundColor: '#F0F9FF',
+        padding: 12,
+        borderRadius: 13,
+        borderWidth: 1.5,
+        borderColor: '#38BDF8',
         width: 175,
         minHeight: 145,
     },
     numeroNodo: {
-        fontWeight: 'bold',
-        marginBottom: 5,
+        color: '#0369A1',
+        fontWeight: '800',
+        marginBottom: 7,
         textAlign: 'center',
+        fontSize: 13,
     },
     separador: {
         height: 1,
-        backgroundColor: '#4285f4',
-        marginBottom: 8,
+        backgroundColor: '#BAE6FD',
+        marginBottom: 9,
     },
     nombreNodo: {
-        fontWeight: 'bold',
-        marginBottom: 5,
+        fontWeight: '800',
+        marginBottom: 6,
     },
     textoNodo: {
         fontSize: 12,
-        marginBottom: 3,
+        marginBottom: 4,
     },
     flecha: {
-        fontSize: 24,
+        color: '#0F766E',
+        fontSize: 25,
         marginHorizontal: 8,
         fontWeight: 'bold',
     },
@@ -342,45 +553,199 @@ const styles = StyleSheet.create({
         padding: 5,
     },
     null: {
-        fontWeight: 'bold',
-        fontSize: 16,
+        color: '#64748B',
+        fontWeight: '800',
+        fontSize: 14,
     },
     tarjetaPrueba: {
-        backgroundColor: '#f0f0f0',
-        padding: 15,
-        marginBottom: 10,
-        borderRadius: 8,
+        backgroundColor: '#FFFFFF',
+        padding: 16,
+        marginBottom: 11,
+        borderRadius: 4,
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
         borderLeftWidth: 4,
-        borderLeftColor: '#4285f4',
+        borderLeftColor: '#16A6A1',
     },
     textoPrueba: {
-        fontSize: 17,
-        fontWeight: 'bold',
-        marginBottom: 8,
+        color: '#102A43',
+        fontSize: 15,
+        fontWeight: '700',
+        marginBottom: 9,
     },
     botonImportar: {
         backgroundColor: '#2563EB',
-        padding: 15,
-        borderRadius: 12,
-        marginVertical: 6,
+        padding: 16,
+        borderRadius: 14,
+        marginVertical: 7,
+        elevation: 2,
     },
     botonExportar: {
         backgroundColor: '#0F766E',
-        padding: 15,
-        borderRadius: 12,
-        marginVertical: 6,
+        padding: 16,
+        borderRadius: 14,
+        marginVertical: 7,
+        elevation: 2,
     },
     ContenidoBoton: {
         alignItems: 'center',
     },
     textoBoton: {
         color: '#FFFFFF',
-        fontWeight: 'bold',
-        fontSize: 16,
+        fontWeight: '700',
+        fontSize: 15,
     },
     subtextoBoton: {
-        color: '#FFFFFF',
+        color: '#E0F2FE',
         fontSize: 12,
-        marginTop: 4,
+        marginTop: 5,
+    },
+    flechaBoton: {
+        color: '#94a3B8',
+        fontSize: 28,
+    marginLeft: 5,
+    },
+    tarjetaDiagrama: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 18,
+        padding: 17,
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        elevation: 2,
+    },
+    encabezadoTarjeta: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 17,
+    },
+    tituloTarjeta: {
+        color: '#102A43',
+        fontSize: 16,
+        fontWeight: '800',
+    },
+    etiquetaCantidad: {
+        backgroundColor: '#E0F2FE',
+        color: '#0369A1',
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 15,
+        overflow: 'hidden',
+        fontSize: 10,
+        fontWeight: 'bold',
+    },
+    estadoConsultorio: {
+        alignSelf: 'flex-start',
+        paddingVertical: 5,
+        paddingHorizontal: 8,
+        borderRadius: 10,
+        marginTop: 5,
+    },
+    subtituloTarjeta: {
+        color: '#102A43',
+        fontSize: 14,
+        fontWeight: 'bold',
+        marginBottom: 14,
+    },
+    tarjetaRecursion: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#F8FAFC',
+        padding: 12,
+        borderRadius: 12,
+        marginBottom: 9,
+    },
+    numeroRecursionTexto: {
+        color: '#0F766E',
+        fontSize: 12,
+        fontWeight: 'bold',
+    },
+    contenidoRecursion: {
+        flex: 1,
+        marginLeft: 12,
+    },
+    textoSecundario: {
+        color: '#64748B',
+        fontSize: 11,
+        lineHeight: 17,
+    },
+    tarjetaBase: {
+        backgroundColor: '#FFF7ED',
+        borderWidth: 1,
+        borderColor: '#FED7AA',
+        padding: 13,
+        borderRadius: 12,
+    },
+    separadorSeccion: {
+        height: 1,
+        backgroundColor: '#E2E8F0',
+        marginVertical: 18,
+    },
+    numeroRegreso: {
+        width: 30,
+        height: 30,
+        backgroundColor: '#CCFBF1',
+        borderRadius: 9,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    tarjetaMedico: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#FFFFFF',
+        padding: 16,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        marginBottom: 10,
+        elevation: 1,
+    },
+    numeroMedico: {
+        width: 37,
+        height: 37,
+        backgroundColor: '#E0F2FE',
+        borderRadius: 11,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    numeroMedicoTexto: {
+        color: '#0369A1',
+        fontWeight: 'bold',
+        fontSize: 14,
+    },
+    contenidoMedico: {
+        flex: 1,
+        marginLeft: 13,
+    },
+    estadoMedico: {
+        fontSize: 11,
+        fontWeight: 'bold',
+        marginTop: 7,
+    },
+    estadoConsultorioTexto: {
+        alignSelf: 'flex-start',
+        paddingHorizontal: 8,
+        paddingVertical: 5,
+        borderRadius: 10,
+        marginTop: 5,
+    },
+    footer: {
+        marginTop: 30,
+        paddingVertical: 25,
+        paddingHorizontal: 20,
+        backgroundColor: '#102A43',
+        alignItems: 'center',
+    },
+    footerTitulo: {
+        color: '#FFFFFF',
+        fontSize: 17,
+        fontWeight: '900',
+        letterSpacing: 2,
+    },
+    footerTexto: {
+        color: '#9FB3C8',
+        fontSize: 11,
+        marginTop: 6,
+        textAlign: 'center',
     },
 });
