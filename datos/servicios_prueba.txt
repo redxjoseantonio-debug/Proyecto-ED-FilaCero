@@ -1,0 +1,4 @@
+servicio|minutos
+General|10
+Laboratorio|15
+Vacunas|5
